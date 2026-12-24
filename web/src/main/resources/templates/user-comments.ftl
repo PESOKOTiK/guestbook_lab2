@@ -3,34 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <title>Коментарі користувача: ${username}</title>
-    <style>
-        body { font-family: Arial, sans-serif; background: #f4f6f9; color: #222; margin: 0; padding: 30px; }
-        .container { max-width: 820px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-        .back { color: #2563eb; text-decoration: none; font-weight: bold; }
-        ul { list-style: none; padding: 0; margin-top: 18px; }
-        li { background: #f8fafc; padding: 14px 18px; border-radius: 6px; border: 1px solid #e2e8f0; margin-bottom: 10px; }
-        hr { border: none; border-top: 1px solid #e2e8f0; margin: 14px 0; }
-        a { color: #2563eb; font-weight: bold; text-decoration: none; }
-    </style>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+<div class="topbar">
+    <a class="topbar-brand" href="/books">Book Catalog — Spring Security</a>
+    <div class="topbar-user">
+        <#if isAuthenticated>
+            <span>Користувач: <strong>${principal.name}</strong></span>
+            <span class="role-badge <#if isAdmin>role-admin<#else>role-user</#if>">${currentRole}</span>
+            <form class="inline-form" action="/logout" method="post">
+                <#if _csrf??>
+                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                </#if>
+                <button type="submit" class="btn btn-logout">Вийти</button>
+            </form>
+        </#if>
+    </div>
+</div>
+
 <div class="container">
-    <a class="back" href="/books">&larr; Назад до списку книг</a>
+    <a class="link" href="/books">&larr; Назад до списку книг</a>
     <h1>Коментарі користувача: ${username}</h1>
 
     <#if comments?size == 0>
-        <p>Цей користувач ще не залишав коментарів.</p>
+        <p class="muted">Цей користувач ще не залишав коментарів.</p>
     <#else>
-        <ul>
-            <#list comments as c>
-                <li>
-                    <p><strong>${c.createdAt}</strong></p>
-                    <p>${c.text}</p>
-                    <p>Книга: <a href="/books/${c.book.id}">Book #${c.book.id} (${c.book.title})</a></p>
-                </li>
-                <hr>
-            </#list>
-        </ul>
+        <#list comments as c>
+            <div class="card">
+                <p style="margin:0 0 6px 0;"><strong>${c.createdAt}</strong></p>
+                <p style="margin:0 0 8px 0;">${c.text}</p>
+                <p style="margin:0;">Книга: <a class="link" href="/books/${c.book.id}">Book #${c.book.id} (${c.book.title})</a></p>
+            </div>
+        </#list>
     </#if>
 </div>
 </body>

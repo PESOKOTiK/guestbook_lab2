@@ -8,9 +8,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import sumdu.edu.ua.core.domain.Book;
+import sumdu.edu.ua.core.domain.User;
 import sumdu.edu.ua.core.service.BookService;
 import sumdu.edu.ua.core.service.CommentService;
 import sumdu.edu.ua.core.service.UserService;
+
+import java.security.Principal;
 
 @Controller
 public class BookController {
@@ -49,19 +52,45 @@ public class BookController {
         return "redirect:/books";
     }
 
+    @GetMapping("/books/{id}/edit")
+    public String editBookForm(@PathVariable("id") Long id, Model model) {
+        model.addAttribute("book", bookService.findById(id));
+        return "book-edit";
+    }
+
+    @PostMapping("/books/{id}/edit")
+    public String editBook(@PathVariable("id") Long id, @ModelAttribute Book book) {
+        book.setId(id);
+        bookService.save(book);
+        return "redirect:/books";
+    }
+
+    @PostMapping("/books/{id}/delete")
+    public String deleteBook(@PathVariable("id") Long id) {
+        bookService.delete(id);
+        return "redirect:/books";
+    }
+
     @GetMapping("/books/{id}")
     public String bookDetails(@PathVariable("id") Long id, Model model) {
         model.addAttribute("book", bookService.findById(id));
         model.addAttribute("comments", commentService.getCommentsByBook(id));
-        model.addAttribute("users", userService.findAll());
         return "book-details";
     }
 
     @PostMapping("/books/{id}/comments")
     public String addCommentToBook(@PathVariable("id") Long bookId,
-                                   @RequestParam("userId") Long userId,
-                                   @RequestParam("text") String text) {
-        commentService.addComment(bookId, userId, text);
+                                   @RequestParam("text") String text,
+                                   Principal principal) {
+        User currentUser = userService.findByUsername(principal.getName());
+        commentService.addComment(bookId, currentUser.getId(), text);
+        return "redirect:/books/" + bookId;
+    }
+
+    @PostMapping("/comments/{commentId}/delete")
+    public String deleteComment(@PathVariable("commentId") Long commentId,
+                                @RequestParam("bookId") Long bookId) {
+        commentService.deleteComment(commentId);
         return "redirect:/books/" + bookId;
     }
 }

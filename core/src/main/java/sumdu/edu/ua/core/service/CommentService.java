@@ -2,6 +2,7 @@ package sumdu.edu.ua.core.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sumdu.edu.ua.core.domain.Book;
@@ -34,6 +35,7 @@ public class CommentService {
         this.userRepository = userRepository;
     }
 
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @Transactional(readOnly = true)
     public List<Comment> getCommentsByBook(Long bookId) {
         if (bookId == null || bookId <= 0) {
@@ -42,6 +44,7 @@ public class CommentService {
         return commentRepository.findByBookId(bookId);
     }
 
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @Transactional(readOnly = true)
     public List<Comment> getCommentsByUser(Long userId) {
         if (userId == null || userId <= 0) {
@@ -52,6 +55,7 @@ public class CommentService {
         return commentRepository.findByUserId(userId);
     }
 
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @Transactional
     public Comment addComment(Long bookId, Long userId, String text) {
         if (bookId == null || bookId <= 0) {
@@ -76,6 +80,7 @@ public class CommentService {
         return saved;
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public void deleteComment(Long commentId) {
         if (commentId == null || commentId <= 0) {

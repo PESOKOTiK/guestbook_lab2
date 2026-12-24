@@ -65,6 +65,10 @@ class CommentServiceTest {
             @Override
             public Optional<User> findByUsername(String username) { return Optional.empty(); }
             @Override
+            public Optional<User> findByConfirmationCode(String confirmationCode) { return Optional.empty(); }
+            @Override
+            public boolean existsByUsername(String username) { return false; }
+            @Override
             public User save(User user) { return user; }
         };
 

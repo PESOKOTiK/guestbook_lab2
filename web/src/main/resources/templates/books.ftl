@@ -2,27 +2,41 @@
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
-    <title>Каталог книг — Spring Boot + JPA + Flyway</title>
-    <style>
-        body { font-family: Arial, sans-serif; background: #f4f6f9; color: #222; margin: 0; padding: 30px; }
-        .container { max-width: 960px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .btn { display: inline-block; padding: 9px 15px; background: #2563eb; color: #fff; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 14px; }
-        .btn-secondary { background: #475569; margin-left: 8px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { padding: 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }
-        th { background: #f8fafc; }
-        a.link { color: #2563eb; text-decoration: none; font-weight: bold; }
-        .users-bar { margin-top: 22px; padding: 14px; background: #f8fafc; border-radius: 6px; border: 1px solid #e2e8f0; }
-    </style>
+    <title>Каталог книг — Spring Security</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+<div class="topbar">
+    <a class="topbar-brand" href="/books">Book Catalog — Spring Security</a>
+    <div class="topbar-user">
+        <#if isAuthenticated>
+            <span>Користувач: <strong>${principal.name}</strong></span>
+            <span class="role-badge <#if isAdmin>role-admin<#else>role-user</#if>">${currentRole}</span>
+            <a class="btn btn-sm btn-secondary" href="/comments">Мої коментарі</a>
+            <form class="inline-form" action="/logout" method="post">
+                <#if _csrf??>
+                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                </#if>
+                <button type="submit" class="btn btn-logout">Вийти</button>
+            </form>
+        </#if>
+    </div>
+</div>
+
 <div class="container">
     <div class="header">
-        <h1>Каталог книг (JPA / Hibernate + Flyway)</h1>
         <div>
-            <a class="btn" href="/books/add">+ Додати книгу</a>
-            <a class="btn btn-secondary" href="/h2-console" target="_blank">H2 Console</a>
+            <h1 style="margin:0;">Каталог книг</h1>
+            <p class="muted" style="margin:4px 0 0 0;">
+                Поточний користувач: <strong>${principal.name}</strong> (${currentRole})
+                <#if !isAdmin> — режим перегляду (кнопки адміністратора приховані)</#if>
+            </p>
+        </div>
+        <div class="actions-inline">
+            <#if isAdmin>
+                <a class="btn" href="/books/add">+ Додати книгу</a>
+                <a class="btn btn-secondary" href="/h2-console" target="_blank">H2 Console</a>
+            </#if>
         </div>
     </div>
 
@@ -43,13 +57,26 @@
                 <td><a class="link" href="/books/${b.id}">${b.title}</a></td>
                 <td>${b.author}</td>
                 <td>${b.year?c}</td>
-                <td><a class="link" href="/books/${b.id}">Відгуки та деталі &rarr;</a></td>
+                <td>
+                    <div class="actions-inline">
+                        <a class="link" href="/books/${b.id}">Деталі та відгуки</a>
+                        <#if isAdmin>
+                            <a class="btn btn-sm btn-warning" href="/books/${b.id}/edit">Редагувати</a>
+                            <form class="inline-form" action="/books/${b.id}/delete" method="post">
+                                <#if _csrf??>
+                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                                </#if>
+                                <button type="submit" class="btn btn-sm btn-danger">Видалити</button>
+                            </form>
+                        </#if>
+                    </div>
+                </td>
             </tr>
         </#list>
         </tbody>
     </table>
 
-    <div class="users-bar">
+    <div class="card">
         <strong>Коментарі користувачів:</strong>
         <#list users as u>
             <a class="link" style="margin-left: 14px;" href="/users/${u.id}/comments">@${u.username}</a>

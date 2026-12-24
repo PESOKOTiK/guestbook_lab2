@@ -30,6 +30,15 @@ public class UserEntity {
     @Column(nullable = false, length = 50)
     private String role;
 
+    @Column(length = 255)
+    private String email;
+
+    @Column(nullable = false)
+    private boolean enabled = true;
+
+    @Column(name = "confirmation_code", length = 100)
+    private String confirmationCode;
+
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<CommentEntity> comments = new ArrayList<>();
 
@@ -37,10 +46,18 @@ public class UserEntity {
     }
 
     public UserEntity(Long id, String username, String password, String role) {
+        this(id, username, password, role, null, true, null);
+    }
+
+    public UserEntity(Long id, String username, String password, String role,
+                      String email, boolean enabled, String confirmationCode) {
         this.id = id;
         this.username = username;
         this.password = password;
         this.role = role;
+        this.email = email;
+        this.enabled = enabled;
+        this.confirmationCode = confirmationCode;
     }
 
     public void addComment(CommentEntity comment) {
@@ -59,6 +76,15 @@ public class UserEntity {
 
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
+
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+
+    public boolean isEnabled() { return enabled; }
+    public void setEnabled(boolean enabled) { this.enabled = enabled; }
+
+    public String getConfirmationCode() { return confirmationCode; }
+    public void setConfirmationCode(String confirmationCode) { this.confirmationCode = confirmationCode; }
 
     public List<CommentEntity> getComments() { return comments; }
     public void setComments(List<CommentEntity> comments) { this.comments = comments; }

@@ -1,5 +1,6 @@
 package sumdu.edu.ua.core.service;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sumdu.edu.ua.core.domain.Book;
@@ -18,11 +19,13 @@ public class BookService {
         this.catalogRepository = catalogRepository;
     }
 
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @Transactional(readOnly = true)
     public List<Book> findAll() {
         return catalogRepository.findAll();
     }
 
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @Transactional(readOnly = true)
     public Book findById(Long id) {
         if (id == null || id <= 0) {
@@ -32,6 +35,7 @@ public class BookService {
                 .orElseThrow(() -> new NotFoundException("Книгу з ID " + id + " не знайдено"));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public Book save(Book book) {
         if (book == null) {
@@ -56,6 +60,7 @@ public class BookService {
         return catalogRepository.save(book);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public void delete(Long id) {
         Book existing = findById(id);

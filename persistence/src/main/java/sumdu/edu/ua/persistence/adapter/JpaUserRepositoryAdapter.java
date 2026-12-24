@@ -35,12 +35,38 @@ public class JpaUserRepositoryAdapter implements UserRepositoryPort {
     }
 
     @Override
+    public Optional<User> findByConfirmationCode(String confirmationCode) {
+        return userRepository.findByConfirmationCode(confirmationCode).map(this::toDomain);
+    }
+
+    @Override
+    public boolean existsByUsername(String username) {
+        return userRepository.existsByUsername(username);
+    }
+
+    @Override
     public User save(User user) {
-        UserEntity entity = new UserEntity(user.getId(), user.getUsername(), user.getPassword(), user.getRole());
+        UserEntity entity = (user.getId() != null)
+                ? userRepository.findById(user.getId()).orElse(new UserEntity())
+                : new UserEntity();
+        entity.setUsername(user.getUsername());
+        entity.setPassword(user.getPassword());
+        entity.setRole(user.getRole());
+        entity.setEmail(user.getEmail());
+        entity.setEnabled(user.isEnabled());
+        entity.setConfirmationCode(user.getConfirmationCode());
         return toDomain(userRepository.save(entity));
     }
 
     private User toDomain(UserEntity e) {
-        return new User(e.getId(), e.getUsername(), e.getPassword(), e.getRole());
+        return new User(
+                e.getId(),
+                e.getUsername(),
+                e.getPassword(),
+                e.getRole(),
+                e.getEmail(),
+                e.isEnabled(),
+                e.getConfirmationCode()
+        );
     }
 }
